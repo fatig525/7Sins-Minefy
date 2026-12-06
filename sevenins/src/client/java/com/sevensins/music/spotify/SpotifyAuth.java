@@ -6,7 +6,6 @@ import com.sevensins.client.SevenSinsClient;
 import com.sevensins.config.SevenSinsConfig;
 import com.sevensins.utils.Async;
 import com.sevensins.utils.Http;
-import java.awt.Desktop;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -15,7 +14,6 @@ import java.io.OutputStream;
 import java.net.InetAddress;
 import java.net.ServerSocket;
 import java.net.Socket;
-import java.net.URI;
 import java.net.URLDecoder;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
@@ -87,13 +85,35 @@ public final class SpotifyAuth {
 
     /** Open the authorization URL using the operating system's default browser. */
     private static void openBrowser(String url) throws IOException {
-        if (!Desktop.isDesktopSupported()) {
-            throw new IOException("Desktop browser is not supported on this system.");
+        String os = System.getProperty("os.name", "").toLowerCase(java.util.Locale.ROOT);
+        ProcessBuilder builder;
+
+        if (os.contains("win")) {
+            builder = new ProcessBuilder("rundll32", "url.dll,FileProtocolHandler", url);
+        } else if (os.contains("mac")) {
+            builder = new ProcessBuilder("open", url);
+        } else if (os.contains("linux") || os.contains("unix") || os.contains("bsd")) {
+            builder = new ProcessBuilder("xdg-open", url);
+        } else {
+            throw new IOException("Unsupported operating system for opening the browser: " + os);
         }
+
         try {
-            Desktop.getDesktop().browse(URI.create(url));
-        } catch (Exception e) {
-            throw new IOException("Failed to open Spotify login in the default browser.", e);
+            builder.start();
+        } catch (IOException firstError) {
+            // Fallback umum untuk desktop Linux yang tidak menyediakan xdg-open.
+            if (os.contains("linux") || os.contains("unix") || os.contains("bsd")) {
+                try {
+                    new ProcessBuilder("gio", "open", url).start();
+                    return;
+                } catch (IOException fallbackError) {
+                    fallbackError.addSuppressed(firstError);
+                    throw new IOException("Tidak bisa membuka browser. Buka URL Spotify secara manual: " + url,
+                        fallbackError);
+                }
+            }
+            throw new IOException("Gagal membuka browser default. Buka URL Spotify secara manual: " + url,
+                firstError);
         }
     }
 
