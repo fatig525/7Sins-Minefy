@@ -12,7 +12,6 @@ import com.sevensins.music.spotify.SpotifyAuth;
 import com.sevensins.music.spotify.SpotifyManager;
 import com.sevensins.music.spotify.Track;
 import com.sevensins.utils.Fmt;
-import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -21,6 +20,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
 
+import java.awt.Desktop;
 import java.net.URI;
 import java.util.ArrayList;
 import java.util.List;
@@ -66,7 +66,17 @@ public final class MusicPage implements Page {
 		clientId.onSubmit = id -> sm.connect(id);
 		connectBtn = new GlassButton(164, 164, 112, 18, "Connect Spotify", true, () -> sm.connect(clientId.text));
 		dashBtn = new GlassButton(284, 164, 112, 18, "Open Dashboard", false,
-			() -> Util.getPlatform().openUri(URI.create("https://developer.spotify.com/dashboard")));
+			() -> {
+                try {
+                    if (Desktop.isDesktopSupported()) {
+                        Desktop.getDesktop().browse(
+                            URI.create("https://developer.spotify.com/dashboard")
+                        );
+                    }
+                } catch (Exception e) {
+                    e.printStackTrace();
+                }
+            });
 		copyBtn = new GlassButton(164, 186, 232, 16, "Copy Redirect URI", false,
 			() -> Minecraft.getInstance().keyboardHandler.setClipboard(redirectUri()));
 
