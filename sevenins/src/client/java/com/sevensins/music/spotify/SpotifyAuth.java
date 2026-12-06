@@ -6,7 +6,7 @@ import com.sevensins.client.SevenSinsClient;
 import com.sevensins.config.SevenSinsConfig;
 import com.sevensins.utils.Async;
 import com.sevensins.utils.Http;
-import net.minecraft.Util;
+import java.awt.Desktop;
 
 import java.io.BufferedReader;
 import java.io.IOException;
