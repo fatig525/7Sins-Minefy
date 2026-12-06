@@ -14,7 +14,8 @@ jobs:
         working-directory: sevenins
 
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout Repository
+        uses: actions/checkout@v4
 
       - name: Setup Java 25
         uses: actions/setup-java@v4
@@ -24,19 +25,22 @@ jobs:
           architecture: x64
           cache: gradle
 
-      - name: Verify Java
+      - name: Fix Gradle Permission
+        run: chmod +x gradlew
+
+      - name: Verify Java and Gradle
         run: |
           java -version
-          ./gradlew --version
+          bash ./gradlew --version
 
-      - name: Build
-        run: |
-          chmod +x gradlew
-          ./gradlew clean build --no-daemon --no-configuration-cache
+      - name: Clean Build
+        run: bash ./gradlew clean build --no-daemon --no-configuration-cache
 
-      - name: Upload Artifact
+      - name: Upload Build Artifact
         uses: actions/upload-artifact@v4
         with:
           name: 7sins-client-jar
-          path: sevenins/build/libs/*.jar
+          path: |
+            sevenins/build/libs/*.jar
+            !sevenins/build/libs/*-sources.jar
           if-no-files-found: error
