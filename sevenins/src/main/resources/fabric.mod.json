@@ -1,0 +1,17 @@
+{
+	"schemaVersion": 1,
+	"id": "sevenins",
+	"version": "${version}",
+	"name": "7Sins Client",
+	"description": "Liquid Glass client utility: Spotify player, custom sky, hardware monitor. Created by 7Sins Community.",
+	"authors": ["7Sins Community"],
+	"license": "MIT",
+	"environment": "client",
+	"entrypoints": { "client": ["com.sevensins.client.SevenSinsClient"] },
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~1.21.11",
+		"java": ">=21",
+		"fabric-api": "*"
+	}
+}
