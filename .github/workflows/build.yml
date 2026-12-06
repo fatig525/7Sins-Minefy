@@ -14,23 +14,25 @@ jobs:
         working-directory: sevenins
 
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
       - name: Setup Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 21
+          java-version: 25
           cache: gradle
+
+      - name: Check Java Version
+        run: java -version
 
       - name: Make gradlew executable
         run: chmod +x gradlew
 
-      - name: Build Fabric Mod
+      - name: Build
         run: ./gradlew clean build --no-daemon
 
-      - name: Upload JAR
+      - name: Upload Artifact
         uses: actions/upload-artifact@v4
         with:
           name: 7sins-client-jar
