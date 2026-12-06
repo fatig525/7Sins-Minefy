@@ -13,26 +13,37 @@ jobs:
       run:
         working-directory: sevenins
 
-    steps:
-      - uses: actions/checkout@v4
+    env:
+      JAVA_HOME: ${{ env.JAVA_HOME_25_X64 }}
+      GRADLE_OPTS: "-Dorg.gradle.java.home=${{ env.JAVA_HOME_25_X64 }}"
 
-      - name: Setup Java
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Java 25
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 25
+          java-version: '25'
+          architecture: x64
           cache: gradle
 
-      - name: Check Java Version
-        run: java -version
+      - name: Verify Java
+        run: |
+          java -version
+          echo "JAVA_HOME=$JAVA_HOME"
 
-      - name: Make gradlew executable
+      - name: Make Gradle executable
         run: chmod +x gradlew
 
-      - name: Build
-        run: ./gradlew clean build --no-daemon
+      - name: Verify Gradle JVM
+        run: ./gradlew --version
 
-      - name: Upload Artifact
+      - name: Clean and Build
+        run: ./gradlew clean build --no-daemon --no-configuration-cache
+
+      - name: Upload JAR
         uses: actions/upload-artifact@v4
         with:
           name: 7sins-client-jar
